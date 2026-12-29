@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Генератор заставок · Lambda1224</title>
+  <link rel="icon" href="../white.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&amp;family=Raleway:wght@500;700&amp;family=Roboto+Condensed:wght@800&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="editor.js"></script>
+</head>
+<body>
+  <header><a href="../"><img src="../white.png" width="34" alt=""> Lambda1224</a><span>СТС · 2002–2003</span></header>
+  <main>
+    <h1>Генератор заставок</h1>
+    <div class="layout">
+      <section aria-label="Предпросмотр">
+        <canvas id="screen" width="768" height="576">Предпросмотр заставки</canvas>
+        <div class="controls">
+          <button id="play" aria-label="Воспроизвести">▶</button>
+          <input type="range" id="seek" aria-label="Кадр" min="0" max="74" value="33">
+          <output id="timer"></output>
+        </div>
+        <fieldset id="sound">
+          <label>Звук из записи СТС<select id="cue"><option value="auto">Как в выбранной заставке</option><option value="off">Без звука</option></select></label>
+          <small id="soundInfo" role="status"></small>
+        </fieldset>
+      </section>
+      <fieldset>
+        <strong id="name">Заставка</strong>
+        <div id="templates"></div>
+        <label>Текст на плашке<input type="text" id="caption" maxlength="42" value="реклама" placeholder="Без надписи"></label>
+        <div class="pair">
+          <label>Шрифт<select id="type"><option>Oswald</option><option>Roboto Condensed</option><option value="custom">Свой файл…</option></select></label>
+          <label>Длительность<select id="seconds"><option value="0">Исходная</option><option value="2">2 сек.</option><option value="3">3 сек.</option><option value="4">4 сек.</option><option value="5">5 сек.</option></select></label>
+        </div>
+        <input hidden id="upload" type="file" accept=".woff2,.woff,.ttf,.otf" aria-label="Файл шрифта">
+        <label class="check"><input type="checkbox" id="regional"> Плашка города</label>
+        <input hidden id="region" aria-label="Город" maxlength="18" value="Москва">
+        <button id="save" disabled>Скачать WebM</button>
+        <small id="format">768 × 576 · 30 кадров/с</small>
+      </fieldset>
+    </div>
+    <div id="status" role="status"></div>
+    <small>Кадры и звук: <a href="https://www.youtube.com/watch?v=-n33U2UiETE">запись Алексея Маринадова</a>. Для исходной надписи «реклама» используется кадр из записи. Для своего текста шрифт и движение подобраны приблизительно.</small>
+  </main>
+</body>
+</html>
