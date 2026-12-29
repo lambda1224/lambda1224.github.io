@@ -110,12 +110,8 @@ function band(c,scene,t){
 
 function station(c,frame,region){
   c.save();c.translate(361,270);
-  const panel=c.createLinearGradient(-55,0,59,0);
-  [[0,'#1d3762'],[.12,'#151c2d'],[.4,'#0c0909'],[.75,'#102038'],[1,'#340b06']].forEach(([p,color])=>panel.addColorStop(p,color));
-  c.fillStyle=panel;c.beginPath();c.moveTo(-55,5);c.lineTo(-17,-42);
+  c.fillStyle='#000';c.beginPath();c.moveTo(-55,5);c.lineTo(-17,-42);
   c.lineTo(59,-14);c.lineTo(40,43);c.lineTo(-55,43);c.closePath();c.fill();
-  c.beginPath();c.moveTo(-55,43);c.lineTo(-55,5);c.lineTo(-17,-42);
-  c.strokeStyle='#c0e8ff';c.lineWidth=1.8;c.stroke();
   if(frame>=0){
     const size=Math.min(1,.09+frame*.32);
     const base=Math.min(1,Math.max(0,(frame-4)/4));
