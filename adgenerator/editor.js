@@ -1,4 +1,4 @@
-import {draw,scenes,loadScene} from './scene.js';
+import {draw,scenes} from './scene.js';
 import {initSound,updateSound,playSound,stopSound,audioTrack,encodeSound} from './sound.js';
 import {Muxer,ArrayBufferTarget} from './webm.js';
 import {loadLogo} from './logo.js';
@@ -7,17 +7,17 @@ const el=id=>document.getElementById(id);
 const canvas=el('screen'), seek=el('seek'), play=el('play'), save=el('save');
 const status=el('status'), type=el('type'), upload=el('upload');
 const fps=30;
-let scene=4, animation=0, customFont='', revision=0, resume=false;
-let assets, sceneRevision=0, soundReady=false,fontReady=false,logoReady=false;
+let scene=2, animation=0, customFont='', revision=0, resume=false;
+let soundReady=false,fontReady=false,logoReady=false;
 const total=()=>Number(el('seconds').value)*fps||scenes[scene][1];
 function ready(){
-  play.disabled=seek.disabled=!assets||!soundReady||(el('regional').checked&&!logoReady);
+  play.disabled=seek.disabled=!soundReady||(el('regional').checked&&!logoReady);
   save.disabled=play.disabled||!fontReady;
 }
 function options(){
   const font=type.value==='custom' && customFont ? `44px ${customFont}` :
     type.value==='Roboto Condensed' ? '800 48px "Roboto Condensed", sans-serif' : '600 44px Oswald, sans-serif';
-  return {...assets,scene,font,text:el('caption').value,regional:el('regional').checked,region:el('region').value};
+  return {scene,font,text:el('caption').value,regional:el('regional').checked,region:el('region').value};
 }
 function preview(){
   draw(canvas,seek.value/(total()-1),options());
@@ -53,26 +53,18 @@ function refresh(){
   updateSound();
   preview();
 }
-async function selectScene(index){
-  const id=++sceneRevision;
+function selectScene(index){
   el('templates').children[scene].setAttribute('aria-pressed','false');
-  if(index===10&&el('caption').value==='реклама')el('caption').value='';
-  else if(scene===10&&!el('caption').value)el('caption').value='реклама';
-  scene=index;assets=null;ready();
-  el('regional').checked=index>=7;
+  scene=index;
   el('name').textContent=scenes[index][0];
   el('templates').children[index].setAttribute('aria-pressed','true');
-  refresh();status.textContent='Загрузка кадров…';
-  try{
-    const loaded=await loadScene(index);
-    if(id!==sceneRevision)return;
-    assets=loaded;status.textContent='';ready();preview();
-  }catch{if(id===sceneRevision)status.textContent='Не удалось загрузить кадры. Нажми миниатюру ещё раз.';}
+  refresh();
 }
 for(const id of ['caption','region','regional','seconds']) el(id).oninput=refresh;
 for(const [i,[name]] of scenes.entries()){
   const button=document.createElement('button');
-  const thumb=new Image();thumb.src=`media/${i}-thumb.webp`;thumb.alt=name;
+  const thumb=document.createElement('canvas');thumb.width=168;thumb.height=126;
+  draw(thumb,.44,{scene:i,text:''});
   button.title=name;button.setAttribute('aria-label',name);button.setAttribute('aria-pressed',scene===i);
   button.append(thumb);el('templates').append(button);
   button.onclick=()=>selectScene(i);
@@ -99,7 +91,7 @@ async function loadFont(){
   if(id===revision){fontReady=true;ready();preview();}
 }
 type.onchange=()=>{refresh();loadFont()};upload.onchange=loadFont;
-initSound(refresh,()=>scene,()=>total()/fps).then(()=>{soundReady=true;ready()});
+initSound(refresh,()=>scenes[scene][2],()=>total()/fps).then(()=>{soundReady=true;ready()});
 selectScene(scene);loadFont();
 loadLogo().then(()=>{logoReady=true;ready();preview()}).catch(()=>{el('logoError').hidden=false});
 

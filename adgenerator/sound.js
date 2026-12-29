@@ -1,10 +1,15 @@
-import {scenes} from './scene.js';
 const get=id=>document.getElementById(id);
 const cue=get('cue'),info=get('soundInfo');
 const rate=48000;
 let buffer,context,player,currentScene,seconds;
-const cues=scenes.map(([name,,start,end])=>[name,start,end]);
-cues.push(['Синие капли II',13.74,15.49],['Янтарь · короткий',10.06,10.36]);
+const cues=[
+  ['Шестиугольники I',.13,2.22],['Шестиугольники II',2.22,4.2],
+  ['Зелёные диски I',4.2,6.12],['Зелёные диски II',6.12,8.17],
+  ['Янтарь',8.17,10.05],['Оранжевые квадраты',10.39,11.67],
+  ['Синие капли',11.67,13.52],['Синие капли · Москва',15.49,17.42],
+  ['Лайм · Москва',17.42,19.34],['Квадраты · Москва',19.34,21.2],
+  ['Квадраты · без надписи',21.2,23.43],['Синие капли II',13.74,15.49],['Янтарь · короткий',10.06,10.36]
+];
 
 export function stopSound(){
   if(player){player.stop();player.disconnect();player=null;}

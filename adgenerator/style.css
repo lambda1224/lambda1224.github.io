@@ -25,8 +25,6 @@ button:disabled { opacity:.65; cursor:wait }
 #play { width:44px; flex:none }
 #templates button { padding:3px; border:2px solid transparent; background:#18304b }
 #templates canvas { border-radius:3px }
-#templates { grid-template-columns:repeat(4,1fr) }
-#templates img { width:100%; display:block; border-radius:3px }
 main a { color:#80e7ff }
 #status { color:#ffdf9a; margin-bottom:12px }
 #templates [aria-pressed=true] { border-color:#72edff; box-shadow:0 0 9px #35d4ff77 }
