@@ -114,7 +114,10 @@ async function loadFont(){
 type.onchange=()=>{refresh();loadFont()};upload.onchange=loadFont;
 initSound(refresh,()=>scenes[scene][2],()=>total()/fps).then(()=>{soundReady=true;ready()});
 selectScene(scene);loadFont();
-loadLogo().then(()=>{logoReady=true;ready();preview()}).catch(()=>{el('logoError').hidden=false});
+const cityFont=new FontFace('CityEurostile','url("media/eurostile.ttf")');
+Promise.all([loadLogo(),cityFont.load()]).then(()=>{
+  document.fonts.add(cityFont);logoReady=true;ready();preview();
+}).catch(()=>{el('logoError').hidden=false});
 
 async function render(settings,count){
   if(!window.VideoEncoder)throw Error('Для экспорта нужен браузер с WebCodecs. Открой страницу в актуальном Chrome через HTTPS или localhost.');

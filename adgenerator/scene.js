@@ -124,7 +124,7 @@ function station(c,frame,region){
         c.fillStyle=j?gold:'#bd9067';c.beginPath();c.ellipse(0,j,28,5.6,0,0,tau);c.fill();
       }
       const letters=Array.from(region.trim().toUpperCase());
-      c.font='900 11px Arial,sans-serif';c.textAlign='center';
+      c.font='11px CityEurostile';c.textAlign='center';c.fillStyle='#fff';
       const span=Math.min(2.46,letters.length*.38),step=span/letters.length;
       const turn=2.78*Math.max(0,1-(frame-8)/33)**1.55;
       letters.forEach((letter,i)=>{
@@ -132,7 +132,7 @@ function station(c,frame,region){
         if(depth<=0)return;
         c.save();c.translate(30*Math.sin(a),8+6*depth);
         c.transform(depth,-.2*Math.sin(a),0,1,0,0);
-        for(let j=2;j>=0;j--){c.fillStyle=j?'#604222':'#fffbea';c.fillText(letter,0,j,step*29)}
+        c.fillText(letter,0,0,step*29);
         c.restore();
       });
     }
