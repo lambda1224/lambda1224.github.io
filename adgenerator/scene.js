@@ -51,6 +51,9 @@ function title(c,t,{text,font,scene}){
     }else{
       const x=side*edge;
       c.moveTo(x,-500);c.lineTo(x,500);c.lineTo(side*1300,500);c.lineTo(side*1300,-500);
+      c.clip();
+      // Anchor both scales at the cut so a letter cannot appear twice.
+      layer(c,text,width,1.31,-.31*x,1,true);c.restore();continue;
     }
     c.clip();
     layer(c,text,width,1.31,0,amber?11:1,true);c.restore();
