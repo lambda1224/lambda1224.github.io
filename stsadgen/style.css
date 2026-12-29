@@ -1,4 +1,9 @@
 * { box-sizing:border-box }
+#rights { width:min(460px,90vw); padding:24px; color:#f4fbff; background:linear-gradient(#14375a,#07162d); border:1px solid #90def780; border-radius:16px; text-align:center; box-shadow:0 12px 40px #0006 }
+#rights::backdrop { background:#030a1be6 }
+#rights strong { font-size:20px; color:#a5eaff }
+#rights p { margin:12px 0 0; line-height:1.5 }
+#rightsOk { width:130px; margin-top:18px }
 body { color-scheme:dark; color:#f4fbff; margin:0 auto; padding:24px; max-width:1100px; min-height:100vh; background:radial-gradient(ellipse at 5% 0%,#104e89,transparent 58%),radial-gradient(ellipse at 100% 100%,#065755,transparent 44%),#070f27; font:500 16px/1.4 Raleway,Arial,sans-serif }
 header,header a,.controls,.check { display:flex; align-items:center; gap:12px }
 header { justify-content:space-between; border-bottom:1px solid #d5faff30; padding-bottom:18px }

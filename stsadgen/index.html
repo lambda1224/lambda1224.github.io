@@ -11,6 +11,39 @@
   <script type="module" src="editor.js"></script>
 </head>
 <body>
+  <dialog id="rights" aria-labelledby="rightsTitle" aria-describedby="rightsText">
+    <strong id="rightsTitle">Уведомление о правах</strong>
+    <p id="rightsText">Автор сайта не владеет правами на оригинальные заставки СТС. Все права на них принадлежат АО&nbsp;«СТС».</p>
+    <button type="button" id="rightsOk" disabled>ОК (3)</button>
+  </dialog>
+  <script>
+    const notice = document.getElementById('rights');
+    const confirmNotice = document.getElementById('rightsOk');
+    let countdown;
+    notice.addEventListener('cancel', event => event.preventDefault());
+    confirmNotice.onclick = () => notice.close();
+    function showNotice() {
+      clearTimeout(countdown);
+      confirmNotice.disabled = true;
+      notice.showModal();
+      const deadline = performance.now() + 3000;
+      function updateButton() {
+        const remaining = deadline - performance.now();
+        if (remaining > 0) {
+          const seconds = Math.ceil(remaining / 1000);
+          confirmNotice.textContent = `ОК (${seconds})`;
+          countdown = setTimeout(updateButton, remaining - (seconds - 1) * 1000);
+          return;
+        }
+        confirmNotice.textContent = 'ОК';
+        confirmNotice.disabled = false;
+        confirmNotice.focus();
+      }
+      updateButton();
+    }
+    showNotice();
+    window.addEventListener('pageshow', event => { if (event.persisted) showNotice(); });
+  </script>
   <header><a href="../"><img src="../white.png" width="34" alt=""> Lambda1224</a><span>СТС · 2002–2003</span></header>
   <main>
     <h1>Генератор заставок</h1>
