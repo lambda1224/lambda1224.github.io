@@ -42,8 +42,8 @@ function triangle(p,a,b,c,gold){
   const det=dx*ey-dy*ex;
   if(Math.abs(det)<.00001)return;
   const nx=dy*ez-dz*ey,ny=dz*ex-dx*ez;
-  const light=.63+.37*Math.abs((det*.88+nx*.25+ny*.4)/Math.hypot(det,nx,ny));
-  const r=255*light,g=(gold?202:253)*light,bv=(gold?9:247)*light;
+  const light=.74+.26*Math.abs((det*.88+nx*.25+ny*.4)/Math.hypot(det,nx,ny));
+  const r=255*light,g=(gold?205:250)*light,bv=(gold?28:239)*light;
   const left=Math.max(0,Math.ceil(Math.min(x,p[b],p[c]))),right=Math.min(size-1,Math.max(x,p[b],p[c]));
   const top=Math.max(0,Math.ceil(Math.min(y,p[b+1],p[c+1]))),bottom=Math.min(size-1,Math.max(y,p[b+1],p[c+1]));
   for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
@@ -52,7 +52,8 @@ function triangle(p,a,b,c,gold){
     const k=j*size+i,h=z+u*dz+v*ez;
     if(depth[k]>h)continue;
     depth[k]=h;
-    const data=pixels.data;data[k*4]=r;data[k*4+1]=g;data[k*4+2]=bv;data[k*4+3]=255;
+    const shine=gold?Math.max(0,1-Math.abs(j-161)/42):0;
+    const data=pixels.data;data[k*4]=r+shine*65;data[k*4+1]=g+shine*72;data[k*4+2]=bv+shine*71;data[k*4+3]=255;
   }
 }
 
@@ -61,7 +62,7 @@ export function drawLogo(c,frame){
   pixels.data.fill(0);depth.fill(-Infinity);
   const turns=[-5.8,-5.19,-4.65,-4.1,-3.65,-3.19,-2.76,-2.34,-1.92,-1.5,-1.08,-.7,-.39,-.18,-.07,0];
   const i=Math.min(Math.floor(frame),turns.length-1);
-  const yaw=turns[i]+((turns[i+1]??0)-turns[i])*(frame-i)-.09,pitch=.38;
+  const yaw=turns[i]+((turns[i+1]??0)-turns[i])*(frame-i)-.12,pitch=.52;
   const cos=Math.cos(yaw),sin=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   for(const {vertices,points,indices,gold} of meshes){
     for(let i=0;i<vertices.length;i+=3){

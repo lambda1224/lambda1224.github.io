@@ -110,32 +110,37 @@ function band(c,scene,t){
 
 function station(c,frame,region){
   c.save();c.translate(361,270);
-  c.fillStyle='#171622';c.beginPath();c.moveTo(-55,0);c.lineTo(-18,-41);
-  c.lineTo(59,-17);c.lineTo(40,43);c.lineTo(-55,43);c.fill();
+  const panel=c.createLinearGradient(-55,0,59,0);
+  [[0,'#1d3762'],[.12,'#151c2d'],[.4,'#0c0909'],[.75,'#102038'],[1,'#340b06']].forEach(([p,color])=>panel.addColorStop(p,color));
+  c.fillStyle=panel;c.beginPath();c.moveTo(-55,5);c.lineTo(-17,-42);
+  c.lineTo(59,-14);c.lineTo(40,43);c.lineTo(-55,43);c.closePath();c.fill();
+  c.beginPath();c.moveTo(-55,43);c.lineTo(-55,5);c.lineTo(-17,-42);
+  c.strokeStyle='#c0e8ff';c.lineWidth=1.8;c.stroke();
   if(frame>=0){
     const size=Math.min(1,.09+frame*.32);
-    c.save();c.translate(-1,-9);c.scale(size*.91,size*.99);drawLogo(c,frame);c.restore();
     const base=Math.min(1,Math.max(0,(frame-4)/4));
     if(base){
-      c.translate(-2,16);c.scale(base,base);
+      c.save();c.translate(-1,20);c.scale(base,base);
       const gold=c.createLinearGradient(-28,0,28,0);
-      ['#684430','#edc58b','#896246','#ffe1a6','#754833'].forEach((v,i)=>gold.addColorStop(i/4,v));
-      for(let j=7;j>=0;j--){
-        c.fillStyle=j?gold:'#bd9067';c.beginPath();c.ellipse(0,j,28,5.6,0,0,tau);c.fill();
+      ['#563e2b','#bf9566','#997553','#ccae8f','#604530'].forEach((v,i)=>gold.addColorStop(i/4,v));
+      for(let j=9;j>=0;j--){
+        c.fillStyle=j?'#271f1a':gold;c.beginPath();c.ellipse(0,j,27,6.3,0,0,tau);c.fill();
       }
       const letters=Array.from(region.trim().toUpperCase());
       c.font='11px CityEurostile';c.textAlign='center';c.fillStyle='#fff';
-      const span=Math.min(2.46,letters.length*.38),step=span/letters.length;
+      const span=Math.min(2.62,letters.length*.4),step=span/letters.length;
       const turn=2.78*Math.max(0,1-(frame-8)/33)**1.55;
       letters.forEach((letter,i)=>{
         const a=turn+(i+.5)*step-span/2,depth=Math.cos(a);
         if(depth<=0)return;
-        c.save();c.translate(30*Math.sin(a),8+6*depth);
-        c.transform(depth,-.2*Math.sin(a),0,1,0,0);
-        c.fillText(letter,0,0,step*29);
+        c.save();c.translate(28.5*Math.sin(a),8.8+7.8*depth);
+        c.transform(depth,-.27*Math.sin(a),0,1,0,0);
+        c.fillText(letter,0,0,step*25);
         c.restore();
       });
+      c.restore();
     }
+    c.translate(-2,-5.5);c.rotate(.085);c.scale(size*.86,size*.9);drawLogo(c,frame);
   }
   c.restore();
 }
