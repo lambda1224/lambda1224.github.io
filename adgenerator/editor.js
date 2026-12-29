@@ -19,8 +19,28 @@ function options(){
     type.value==='Roboto Condensed' ? '800 48px "Roboto Condensed", sans-serif' : '600 44px Oswald, sans-serif';
   return {scene,font,text:el('caption').value,regional:el('regional').checked,region:el('region').value};
 }
+const reference=el('reference'), compare=el('compare');
+let sheet;
+function showReference(t){
+  reference.hidden=!compare.checked;
+  el('frameInfo').textContent='';
+  if(!compare.checked)return;
+  if(sheet?.scene!==scene){
+    sheet=new Image();sheet.scene=scene;
+    sheet.onload=()=>showReference(seek.value/(total()-1));
+    sheet.src=`media/compare-${scene}.webp`;
+  }
+  const ctx=reference.getContext('2d');
+  ctx.clearRect(0,0,320,240);
+  if(!sheet.complete||!sheet.naturalWidth)return;
+  const count=scenes[scene][1],f=Math.round(t*(count-1));
+  ctx.drawImage(sheet,f%8*320,Math.floor(f/8)*240,320,240,0,0,320,240);
+  el('frameInfo').textContent=`Кадр записи ${f+1} из ${count}`;
+}
+compare.onchange=()=>showReference(seek.value/(total()-1));
 function preview(){
-  draw(canvas,seek.value/(total()-1),options());
+  const t=seek.value/(total()-1);
+  draw(canvas,t,options());showReference(t);
   el('timer').value=`${(seek.value/fps).toFixed(2)} / ${(total()/fps).toFixed(2)} с`;
 }
 function pause(){
@@ -56,6 +76,7 @@ function refresh(){
 function selectScene(index){
   el('templates').children[scene].setAttribute('aria-pressed','false');
   scene=index;
+  el('regional').checked=index>=5;
   el('name').textContent=scenes[index][0];
   el('templates').children[index].setAttribute('aria-pressed','true');
   refresh();

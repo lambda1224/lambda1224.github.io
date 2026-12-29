@@ -56,10 +56,12 @@ function triangle(p,a,b,c,gold){
   }
 }
 
-export function drawLogo(c,t){
+export function drawLogo(c,frame){
   if(!meshes)return;
   pixels.data.fill(0);depth.fill(-Infinity);
-  const f=Math.min(1,t*2.9),yaw=5.8*(1-f)**2+.13*Math.cos(t*6),pitch=.39+.09*Math.sin(t*5);
+  const turns=[-5.8,-5.19,-4.65,-4.1,-3.65,-3.19,-2.76,-2.34,-1.92,-1.5,-1.08,-.7,-.39,-.18,-.07,0];
+  const i=Math.min(Math.floor(frame),turns.length-1);
+  const yaw=turns[i]+((turns[i+1]??0)-turns[i])*(frame-i)-.09,pitch=.38;
   const cos=Math.cos(yaw),sin=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   for(const {vertices,points,indices,gold} of meshes){
     for(let i=0;i<vertices.length;i+=3){
