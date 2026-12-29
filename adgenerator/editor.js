@@ -17,7 +17,7 @@ function ready(){
 function options(){
   const font=type.value==='custom' && customFont ? `44px ${customFont}` :
     type.value==='Roboto Condensed' ? '800 48px "Roboto Condensed", sans-serif' : '600 44px Oswald, sans-serif';
-  return {...assets,scene,font,editedFont:type.value!=='Oswald',text:el('caption').value,regional:el('regional').checked,region:el('region').value};
+  return {...assets,scene,font,text:el('caption').value,regional:el('regional').checked,region:el('region').value};
 }
 function preview(){
   draw(canvas,seek.value/(total()-1),options());

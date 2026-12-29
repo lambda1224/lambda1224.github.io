@@ -62,13 +62,52 @@ function layer(c,text,width,scale,dx,dy,large){
   c.fillStyle='#fff';c.fillText(text,0,y);c.restore();
 }
 
-function title(c,t,{text,font,scene}){
+// Measure the source lettering in bands. Re-typeset each band so that video
+// compression, merged glyphs and missing counters never enter the export.
+function letterBands(paths){
+  const y=Array.from({length:32},()=>[]);
+  for(const path of paths)for(let i=0;i<path.length;i+=2){
+    const band=Math.floor(path[i]/11);
+    if(y[band])y[band].push(path[i+1]);
+  }
+  const heights=y.map(column=>column.length?Math.max(...column)-Math.min(...column):0);
+  const first=heights.findIndex(h=>h>11),last=heights.findLastIndex(h=>h>11);
+  if(first<0||last-first<7)return null;
+  const levels=heights.map((h,i)=>Math.max(h,heights[i-1]||0,heights[i+1]||0)>31);
+  const runs=[];
+  for(let i=first;i<=last;i++){
+    const prev=runs.at(-1);
+    if(prev&&prev.large===levels[i])prev.end=i+1;
+    else runs.push({start:i,end:i+1,large:levels[i]});
+  }
+  const span=runs.reduce((sum,r)=>sum+(r.end-r.start)/(r.large?1.32:1),0);
+  return {runs,span,first,last};
+}
+
+function title(c,t,{text,font,scene},letters){
   if(!text.trim())return;
   c.save();c.translate(scene>=7?201:240,scene>=7?150:177);
   c.font=font;c.textAlign='center';c.textBaseline='alphabetic';
   const width=Math.max(c.measureText(text).width+8,26);
   const fit=Math.min(1,(scene>=7?275:330)/width);
   c.scale(fit,fit);
+  const bands=letterBands(letters);
+  if(bands&&scene!==4){
+    const {runs,span,first,last}=bands;
+    const unit=width/span;
+    let cursor=-width/2;
+    for(const run of runs){
+      const zoom=run.large?1.32:1;
+      const x=(run.start-(first+last+1)/2)*unit;
+      const end=x+(run.end-run.start)*unit;
+      const left=run.start===first?-1500:x;
+      const right=run.end===last+1?1500:end;
+      c.save();c.beginPath();c.rect(left-.25,-120,right-left+.5,240);c.clip();
+      layer(c,text,width,zoom,x-cursor*zoom,run.large?2:0,run.large);
+      c.restore();cursor+=(end-x)/zoom;
+    }
+    c.restore();return;
+  }
   const p=[.55,.55,.06,.06,0,.24,.18,.38,.27,.15,.15][scene];
   const phase=(p+(scene===1||scene===3||scene===8?-t:t)+1)%1;
   const edge=(.5-.5*Math.cos(phase*Math.PI*2))*width*.84;
@@ -107,11 +146,9 @@ export function draw(canvas,t,settings){
   if(!frames)return;
   const c=canvas.getContext('2d',{alpha:false});
   c.setTransform(canvas.width/480,0,0,canvas.height/360,0,0);
-  const [layers,plate,letters]=frames[Math.round(t*(frames.length-1))];
+  const [layers,,letters]=frames[Math.round(t*(frames.length-1))];
   c.fillStyle='#fff';c.fillRect(0,0,480,360);
   for(const [color,paths] of layers)paint(c,paths,'#'+color,scene<2?5:18);
-  if(text==='реклама'&&!settings.editedFont&&plate.length){
-    c.save();c.translate(60,105);paint(c,plate,'#161519',2);paint(c,letters,'white',2.2);c.restore();
-  }else title(c,t,settings);
+  title(c,t,settings,letters);
   if(regional)station(c,t,region);
 }
