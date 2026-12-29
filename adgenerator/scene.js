@@ -1,3 +1,4 @@
+import {drawLogo} from './logo.js';
 // Frame counts and sound boundaries were measured separately: the recording
 // has a small offset between the channel cuts and the audio edits.
 export const scenes = [
@@ -9,13 +10,44 @@ export const scenes = [
   ['Квадраты · без надписи',69,21.2,23.43]
 ];
 
-async function image(file){
-  const picture=new Image();picture.src=`media/${file}.webp`;
-  await picture.decode();return picture;
-}
 export async function loadScene(scene){
-  const [frames,patch]=await Promise.all([image(scene),scene===10?null:image(`${scene}-patch`)]);
-  return {scene,frames,patch};
+  const response=await fetch(`media/${scene}.json`);
+  if(!response.ok)throw Error('Missing contours');
+  return {scene,frames:await response.json()};
+}
+
+function paint(c,paths,color,radius){
+  c.beginPath();
+  for(const p of paths){
+    const n=p.length;
+    c.moveTo((p[n-2]+p[0])/2,(p[n-1]+p[1])/2);
+    for(let i=0;i<n;i+=2){
+      const x=p[i],y=p[i+1],a=p[(i+n-2)%n]-x,b=p[(i+n-1)%n]-y;
+      const u=p[(i+2)%n]-x,v=p[(i+3)%n]-y;
+      const r=Math.min(.5,radius/Math.max(1,Math.hypot(a,b)));
+      const s=Math.min(.5,radius/Math.max(1,Math.hypot(u,v)));
+      c.lineTo(x+a*r,y+b*r);c.quadraticCurveTo(x,y,x+u*s,y+v*s);
+    }
+    c.closePath();
+  }
+  c.fillStyle=color;c.fill('evenodd');
+  if(radius>=5){c.strokeStyle=color;c.lineWidth=.85;c.lineJoin='round';c.stroke()}
+}
+
+function station(c,t,region){
+  c.save();c.translate(361,270);
+  paint(c,[[-55,0,-18,-41,59,-17,40,43,-55,43]],'#171622',1);
+  const f=Math.min(1,t*3);
+  const size=1-(1-f)**3;
+  if(size>0){
+    c.save();c.translate(-2,-5);c.scale(size,size);
+    drawLogo(c,t);
+    c.textAlign='center';c.font='900 12px Arial,sans-serif';
+    c.translate(0,37);c.scale(1,Math.min(1,f*1.6));
+    for(let i=3;i>=0;i--){c.fillStyle=i?'#ac6919':'#fff';c.fillText(region.toUpperCase(),0,-i,78)}
+    c.restore();
+  }
+  c.restore();
 }
 
 function layer(c,text,width,scale,dx,dy,large){
@@ -45,7 +77,7 @@ function title(c,t,{text,font,scene}){
   for(const side of amber?[-1]:[-1,1]){
     c.save();c.beginPath();
     if(amber){
-      const y=95*Math.cos(t*2*Math.PI);
+      const y=-95*Math.cos(t*2*Math.PI);
       c.moveTo(-1000,y+170);c.lineTo(1000,y-170);
       c.lineTo(1000,side*1000);c.lineTo(-1000,side*1000);
     }else{
@@ -63,7 +95,7 @@ function title(c,t,{text,font,scene}){
     layer(c,text,width,1,0,0,false);c.restore();
   }
   if(amber){
-    c.save();const y=95*Math.cos(t*2*Math.PI);c.beginPath();
+    c.save();const y=-95*Math.cos(t*2*Math.PI);c.beginPath();
     c.moveTo(-1000,y+170);c.lineTo(1000,y-170);c.lineTo(1000,600);c.lineTo(-1000,600);c.clip();
     layer(c,text,width,1,0,0,false);c.restore();
   }
@@ -71,23 +103,15 @@ function title(c,t,{text,font,scene}){
 }
 
 export function draw(canvas,t,settings){
-  const {scene,frames,patch,text,regional,region}=settings;
+  const {scene,frames,text,regional,region}=settings;
   if(!frames)return;
   const c=canvas.getContext('2d',{alpha:false});
   c.setTransform(canvas.width/480,0,0,canvas.height/360,0,0);
-  const frame=Math.round(t*(scenes[scene][1]-1)),col=frame%8,row=Math.floor(frame/8);
-  c.drawImage(frames,col*480,row*360,480,360,0,0,480,360);
-  if(text!==(scene===10?'':'реклама')||settings.editedFont){
-    if(patch)c.drawImage(patch,col*340,row*125,340,125,60,105,340,125);
-    title(c,t,settings);
-  }
-  if(regional&&scene<7){
-    c.save();c.beginPath();c.moveTo(306,312);c.lineTo(306,270);c.lineTo(344,230);
-    c.lineTo(419,253);c.lineTo(401,312);c.closePath();c.clip();
-    c.drawImage(settings.logo,300,224,127,96,300,224,127,96);c.restore();
-  }
-  if((regional||scene>=7)&&region!=='Москва'){
-    c.fillStyle='#19161b';c.fillRect(321,293,80,18);c.textAlign='center';
-    c.font='bold 14px Arial,sans-serif';c.fillStyle='white';c.fillText(region,361,306,78);
-  }
+  const [layers,plate,letters]=frames[Math.round(t*(frames.length-1))];
+  c.fillStyle='#fff';c.fillRect(0,0,480,360);
+  for(const [color,paths] of layers)paint(c,paths,'#'+color,scene<2?5:18);
+  if(text==='реклама'&&!settings.editedFont&&plate.length){
+    c.save();c.translate(60,105);paint(c,plate,'#161519',2);paint(c,letters,'white',2.2);c.restore();
+  }else title(c,t,settings);
+  if(regional)station(c,t,region);
 }

@@ -1,23 +1,23 @@
 import {draw,scenes,loadScene} from './scene.js';
 import {initSound,updateSound,playSound,stopSound,audioTrack,encodeSound} from './sound.js';
 import {Muxer,ArrayBufferTarget} from './webm.js';
+import {loadLogo} from './logo.js';
 
 const el=id=>document.getElementById(id);
 const canvas=el('screen'), seek=el('seek'), play=el('play'), save=el('save');
 const status=el('status'), type=el('type'), upload=el('upload');
 const fps=30;
 let scene=4, animation=0, customFont='', revision=0, resume=false;
-let assets, sceneRevision=0, soundReady=false,fontReady=false;
-const logo=new Image();logo.src='media/logo.webp';
+let assets, sceneRevision=0, soundReady=false,fontReady=false,logoReady=false;
 const total=()=>Number(el('seconds').value)*fps||scenes[scene][1];
 function ready(){
-  play.disabled=seek.disabled=!assets||!soundReady;
+  play.disabled=seek.disabled=!assets||!soundReady||(el('regional').checked&&!logoReady);
   save.disabled=play.disabled||!fontReady;
 }
 function options(){
   const font=type.value==='custom' && customFont ? `44px ${customFont}` :
     type.value==='Roboto Condensed' ? '800 48px "Roboto Condensed", sans-serif' : '600 44px Oswald, sans-serif';
-  return {...assets,logo,scene,font,editedFont:type.value!=='Oswald',text:el('caption').value,regional:el('regional').checked,region:el('region').value};
+  return {...assets,scene,font,editedFont:type.value!=='Oswald',text:el('caption').value,regional:el('regional').checked,region:el('region').value};
 }
 function preview(){
   draw(canvas,seek.value/(total()-1),options());
@@ -48,6 +48,7 @@ document.onvisibilitychange=()=>{if(document.hidden)pause()};
 function refresh(){
   pause();resume=false;seek.max=total()-1;seek.value=Math.round(total()*.44);
   el('region').hidden=!el('regional').checked;
+  ready();
   upload.hidden=type.value!=='custom';
   updateSound();
   preview();
@@ -58,7 +59,7 @@ async function selectScene(index){
   if(index===10&&el('caption').value==='реклама')el('caption').value='';
   else if(scene===10&&!el('caption').value)el('caption').value='реклама';
   scene=index;assets=null;ready();
-  el('regional').checked=el('regional').disabled=index>=7;
+  el('regional').checked=index>=7;
   el('name').textContent=scenes[index][0];
   el('templates').children[index].setAttribute('aria-pressed','true');
   refresh();status.textContent='Загрузка кадров…';
@@ -100,11 +101,12 @@ async function loadFont(){
 type.onchange=()=>{refresh();loadFont()};upload.onchange=loadFont;
 initSound(refresh,()=>scene,()=>total()/fps).then(()=>{soundReady=true;ready()});
 selectScene(scene);loadFont();
+loadLogo().then(()=>{logoReady=true;ready();preview()}).catch(()=>{el('logoError').hidden=false});
 
 async function render(settings,count){
   if(!window.VideoEncoder)throw Error('Для экспорта нужен браузер с WebCodecs. Открой страницу в актуальном Chrome через HTTPS или localhost.');
   const {width,height}=canvas;
-  const config={codec:'vp8',width,height,bitrate:4500000,framerate:fps};
+  const config={codec:'vp8',width,height,bitrate:9500000,framerate:fps};
   if(!(await VideoEncoder.isConfigSupported(config)).supported)throw Error('Браузер не поддерживает кодирование VP8. Попробуй Chrome на компьютере.');
   const target=new ArrayBufferTarget();
   const audio=audioTrack();

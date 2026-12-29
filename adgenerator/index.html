@@ -16,7 +16,7 @@
     <h1>Генератор заставок</h1>
     <div class="layout">
       <section aria-label="Предпросмотр">
-        <canvas id="screen" width="768" height="576">Предпросмотр заставки</canvas>
+        <canvas id="screen" width="1440" height="1080">Предпросмотр заставки</canvas>
         <div class="controls">
           <button id="play" aria-label="Воспроизвести">▶</button>
           <input type="range" id="seek" aria-label="Кадр" min="0" max="74" value="33">
@@ -37,13 +37,15 @@
         </div>
         <input hidden id="upload" type="file" accept=".woff2,.woff,.ttf,.otf" aria-label="Файл шрифта">
         <label class="check"><input type="checkbox" id="regional"> Плашка города</label>
+        <small hidden id="logoError">Модель не загрузилась. Отключи плашку города или обнови страницу.</small>
         <input hidden id="region" aria-label="Город" maxlength="18" value="Москва">
         <button id="save" disabled>Скачать WebM</button>
-        <small id="format">768 × 576 · 30 кадров/с</small>
+        <small id="format">1440 × 1080 · 30 кадров/с</small>
       </fieldset>
     </div>
     <div id="status" role="status"></div>
-    <small>Кадры и звук: <a href="https://www.youtube.com/watch?v=-n33U2UiETE">запись Алексея Маринадова</a>. Для исходной надписи «реклама» используется кадр из записи. Для своего текста шрифт и движение подобраны приблизительно.</small>
+    <small>3D-модель: <a href="https://sketchfab.com/3d-models/1997-2005-740f5e1738c8411598b4f4c3a0b4854b">«Логотип СТС (1997–2005)» — LP228</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Добавлены освещение и анимация.</small><br>
+    <small>Векторная реконструкция по <a href="https://www.youtube.com/watch?v=-n33U2UiETE">записи Алексея Маринадова</a>. Для надписи «реклама» по умолчанию используются контуры букв. Движение своего текста и объёмный логотип воссозданы приблизительно.</small>
   </main>
 </body>
 </html>
