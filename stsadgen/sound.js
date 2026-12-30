@@ -28,7 +28,7 @@ function selection(){
 }
 export function updateSound(){
   const clip=selection();
-  get('format').textContent='1440 × 1080 · 30 кадров/с · '+(clip?.duration?'Opus':'без звука');
+  get('format').textContent=`1440 × 1080 · ${get('fps').value} кадров/с · `+(clip?.duration?'Opus':'без звука');
   if(!buffer)return;
   info.textContent=clip?`${clip.name} · ${clip.duration.toFixed(2)} с из записи`:'Звук выключен.';
 }

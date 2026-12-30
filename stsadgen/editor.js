@@ -6,10 +6,11 @@ import {loadLogo} from './logo.js';
 const el=id=>document.getElementById(id);
 const canvas=el('screen'), seek=el('seek'), play=el('play'), save=el('save');
 const status=el('status'), type=el('type'), upload=el('upload');
-const fps=30;
+const sourceFps=30;
+let fps=Number(el('fps').value);
 let scene=2, animation=0, customFont='', revision=0, resume=false;
 let soundReady=false,fontReady=false,logoReady=false;
-const total=()=>Number(el('seconds').value)*fps||scenes[scene][1];
+const total=()=>Math.round((Number(el('seconds').value)||scenes[scene][1]/sourceFps)*fps);
 function ready(){
   play.disabled=seek.disabled=!soundReady||(el('regional').checked&&!logoReady);
   save.disabled=play.disabled||!fontReady;
@@ -45,6 +46,16 @@ play.onclick=()=>{
   tick(performance.now());
 };
 seek.oninput=()=>{pause();resume=true;preview()};
+el('fps').onchange=()=>{
+  const progress=Number(seek.value)/(total()-1);
+  const playing=Boolean(animation);
+  pause();
+  fps=Number(el('fps').value);
+  seek.max=total()-1;
+  seek.value=Math.round(progress*(total()-1));
+  updateSound();preview();
+  if(playing){resume=true;play.click();}
+};
 document.onvisibilitychange=()=>{if(document.hidden)pause()};
 function refresh(){
   pause();resume=false;seek.max=total()-1;seek.value=Math.round(total()*.44);
